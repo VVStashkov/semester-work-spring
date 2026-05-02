@@ -1,0 +1,155 @@
+openapi: 3.0.3
+info:
+  title: Event API
+  version: 1.0.0
+servers:
+  - url: /
+tags:
+  - name: event
+
+paths:
+  /events:
+    get:
+      tags: [event]
+      operationId: getAllEvents
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EventDto'
+    post:
+      tags: [event]
+      operationId: createEvent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateEventRequestDto'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventDto'
+  /events/{id}:
+    get:
+      tags: [event]
+      operationId: getEventById
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventDto'
+        '404':
+          description: Not Found
+    put:
+      tags: [event]
+      operationId: updateEvent
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateEventRequestDto'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventDto'
+        '404':
+          description: Not Found
+    delete:
+      tags: [event]
+      operationId: deleteEvent
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '204':
+          description: No Content
+        '404':
+          description: Not Found
+
+components:
+  parameters:
+    IdParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+
+  schemas:
+    EventDto:
+      type: object
+      required: [id, clubId, title, dateTime, status]
+      properties:
+        id:
+          type: integer
+          format: int64
+        clubId:
+          type: integer
+          format: int64
+        title:
+          type: string
+        address:
+          type: string
+        dateTime:
+          type: string
+          format: date-time
+        maxParticipants:
+          type: integer
+        status:
+          type: string
+          enum: [PLANNED, COMPLETED, CANCELED]
+
+    CreateEventRequestDto:
+      type: object
+      required: [clubId, title, dateTime]
+      properties:
+        clubId:
+          type: integer
+          format: int64
+        title:
+          type: string
+        address:
+          type: string
+        dateTime:
+          type: string
+          format: date-time
+        maxParticipants:
+          type: integer
+        status:
+          type: string
+          enum: [PLANNED, COMPLETED, CANCELED]
+          default: PLANNED
+
+    UpdateEventRequestDto:
+      type: object
+      properties:
+        title:
+          type: string
+        address:
+          type: string
+        dateTime:
+          type: string
+          format: date-time
+        maxParticipants:
+          type: integer
+        status:
+          type: string
+          enum: [PLANNED, COMPLETED, CANCELED]
