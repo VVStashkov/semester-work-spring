@@ -1,3 +1,5 @@
+server:
+  port: 8080
 spring:
   application:
     name: clubs-app
@@ -25,6 +27,12 @@ spring:
     compose:
       file: docker-compose.yaml
       enabled: true
-
-server:
-  port: 8080
+app:
+  pagination:
+    club: 20
+    club-member: 100
+    comment: 50
+    event: 10
+    event-registration: 50
+    tag: 20
+    topic: 10

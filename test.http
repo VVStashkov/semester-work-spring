@@ -1,0 +1,54 @@
+### Переменные
+@baseUrl = http://localhost:8080
+@clubId = 1
+
+### ========== 1. CREATE (POST /events) ==========
+### Создать новое событие
+POST {{baseUrl}}/events
+Content-Type: application/json
+
+{
+  "clubId": {{clubId}},
+  "title": "Вечер настольных игр",
+  "address": "Кафе 'Хобби'",
+  "dateTime": "2026-06-15T18:00:00",
+  "maxParticipants": 20,
+  "status": "PLANNED"
+}
+
+### Ожидаемый ответ: 201 Created, в теле JSON с полем id
+
+### ========== 2. GET ALL (GET /events) ==========
+### Получить список всех событий
+GET {{baseUrl}}/events
+
+### Ожидаемый ответ: 200 OK, массив (возможно пустой)
+
+### ========== 3. GET BY ID (GET /events/{id}) ==========
+### Заменить 1 на реальный id из ответа CREATE
+GET {{baseUrl}}/events/1
+
+### Ожидаемый ответ: 200 OK, объект события или 404
+
+### ========== 4. UPDATE (PUT /events/{id}) ==========
+### Обновить событие (частичное обновление разрешено)
+PUT {{baseUrl}}/events/1
+Content-Type: application/json
+
+{
+  "title": "Вечер игр с пиццей",
+  "maxParticipants": 30,
+  "status": "COMPLETED"
+}
+
+### Ожидаемый ответ: 200 OK, обновлённый объект
+
+### ========== 5. DELETE (DELETE /events/{id}) ==========
+### Удалить событие по id
+DELETE {{baseUrl}}/events/1
+
+### Ожидаемый ответ: 204 No Content
+
+### ========== Дополнительно: Проверить, что после удаления 404 ==========
+GET {{baseUrl}}/events/1
+### Ожидаемый ответ: 404 Not Found
