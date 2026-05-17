@@ -9,5 +9,5 @@ import java.util.List;
 
 @Repository
 public interface TagRepository extends JpaRepository<Tag, Long> {
-    List<Tag> findAllByClubsCount(int clubsCount, Limit limit);
+    List<Tag> findAllByOrderByClubsCountDesc(Limit limit);
 }
