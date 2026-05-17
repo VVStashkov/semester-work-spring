@@ -16,7 +16,8 @@ CREATE TABLE IF NOT EXISTS users (
 
 CREATE TABLE IF NOT EXISTS tags (
         id BIGSERIAL PRIMARY KEY,
-        name VARCHAR(255) NOT NULL UNIQUE
+        name VARCHAR(255) NOT NULL UNIQUE,
+        clubs_count INT DEFAULT 0 NOT NULL
     );
 
 
@@ -108,3 +109,4 @@ CREATE INDEX IF NOT EXISTS idx_event_registrations_event_id ON event_registratio
 CREATE INDEX IF NOT EXISTS idx_event_registrations_user_id ON event_registrations(user_id);
 CREATE INDEX IF NOT EXISTS idx_club_members_club_id ON club_members(club_id);
 CREATE INDEX IF NOT EXISTS idx_club_members_user_id ON club_members(user_id);
+CREATE INDEX IF NOT EXISTS idx_tags_clubs_count ON tags (clubs_count DESC);

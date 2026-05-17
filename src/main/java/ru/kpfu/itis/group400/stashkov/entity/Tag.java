@@ -28,4 +28,7 @@ public class Tag {
     @ManyToMany(mappedBy = "tags")
     private Set<Club> clubs = new HashSet<>();
 
+    @Column(name = "clubs_count", nullable = false)
+    private int clubsCount = 0;
+
 }

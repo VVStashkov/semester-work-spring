@@ -1,5 +1,6 @@
 package ru.kpfu.itis.group400.stashkov.service;
 
+import lombok.RequiredArgsConstructor;
 import ru.kpfu.itis.group400.stashkov.api.generated.dto.CreateEventRequestDto;
 import ru.kpfu.itis.group400.stashkov.api.generated.dto.EventDto;
 import ru.kpfu.itis.group400.stashkov.api.generated.dto.UpdateEventRequestDto;
@@ -9,13 +10,10 @@ import ru.kpfu.itis.group400.stashkov.repository.ClubRepository;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
 public class EventWrapper {
 
     private final ClubRepository clubRepository;
-
-    public EventWrapper(ClubRepository clubRepository) {
-        this.clubRepository = clubRepository;
-    }
 
     public Event toEntity(CreateEventRequestDto request) {
         Club club = clubRepository.findById(request.getClubId())
