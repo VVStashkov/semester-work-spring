@@ -2,7 +2,6 @@
 
 -- changeset stashkov:2026-05-02--01-init-all-tables
 
-
 CREATE TABLE IF NOT EXISTS users (
         id BIGSERIAL PRIMARY KEY,
         email VARCHAR(255) NOT NULL UNIQUE,
@@ -10,7 +9,9 @@ CREATE TABLE IF NOT EXISTS users (
         name VARCHAR(255) NOT NULL,
         city VARCHAR(255),
         registered_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        role VARCHAR(20) NOT NULL DEFAULT 'USER'
+        role VARCHAR(20) NOT NULL DEFAULT 'USER',
+        verification_code VARCHAR(255),
+        enabled BOOLEAN NOT NULL DEFAULT FALSE
     );
 
 

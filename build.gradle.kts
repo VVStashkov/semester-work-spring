@@ -35,6 +35,13 @@ dependencies {
     implementation("org.springframework.security:spring-security-taglibs:${springSecurityVersion}")
     implementation("org.springframework.boot:spring-boot-docker-compose")
 
+
+    implementation("org.springframework.boot:spring-boot-starter-data-redis")
+    implementation("org.springframework.boot:spring-boot-starter-cache")
+    implementation("org.apache.commons:commons-pool2")  // для пула соединений Redis
+
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+
     implementation("org.springframework.boot:spring-boot-starter-freemarker")
     implementation("org.springframework.boot:spring-boot-starter-mail")
 

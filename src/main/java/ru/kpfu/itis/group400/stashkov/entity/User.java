@@ -54,4 +54,10 @@ public class User {
     @OneToMany(mappedBy = "user")
     private Set<EventRegistration> eventRegistrations = new HashSet<>();
 
+    @Column(nullable = false)
+    private String verificationCode;
+
+    @Column(nullable = false)
+    private boolean enabled = false;
+
 }
