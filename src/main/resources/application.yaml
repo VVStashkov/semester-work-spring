@@ -21,9 +21,9 @@ spring:
           starttls:
             enable: true
   datasource:
-    url: jdbc:postgresql://localhost:5431/clubs_db
-    username: postgres
-    password: postgres
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -57,10 +57,15 @@ app:
 jwt:
   secret:
     access: ${JWT_SECRET_ACCESS}
-    refresh: "DBPMDKwJ3fviE9hCXm7XTHMEuSTqhWOM+kfIzqWDvWA="
+    refresh: ${JWT_SECRET_REFRESH}
 mail:
   base-url: http://localhost:8080
   sender: Test Application
   from: ${spring.mail.username}
   subject: Please verify your account
   content: "Dear $name, please follow the link below to verify your account: <a href=$url>VERIFY</a>"
+logging:
+  level:
+    ru.kpfu.itis.group400.stashkov: DEBUG
+    org.springframework.web: INFO
+    org.hibernate: WARN

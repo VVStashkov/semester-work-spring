@@ -40,7 +40,6 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
-                //todo добавить фильтр
                 .csrf(AbstractHttpConfigurer::disable);
         return http.build();
     }

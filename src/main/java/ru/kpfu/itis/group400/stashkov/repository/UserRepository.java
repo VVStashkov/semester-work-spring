@@ -13,7 +13,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByEmail(String email);
     Optional<User> findByVerificationCode(String verificationCode);
     Optional<User> findByName(String name);
-    User findById(long id);
+    Optional<User> findById(long id);
 
     Page<User> findByName(String name, Pageable pageable);
     Page<User> findAllBy(Pageable pageable);

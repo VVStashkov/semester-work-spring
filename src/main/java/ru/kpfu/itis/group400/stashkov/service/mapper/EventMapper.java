@@ -1,25 +1,32 @@
-package ru.kpfu.itis.group400.stashkov.service;
+package ru.kpfu.itis.group400.stashkov.service.mapper;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import ru.kpfu.itis.group400.stashkov.api.generated.dto.CreateEventRequestDto;
 import ru.kpfu.itis.group400.stashkov.api.generated.dto.EventDto;
 import ru.kpfu.itis.group400.stashkov.api.generated.dto.UpdateEventRequestDto;
-import ru.kpfu.itis.group400.stashkov.entity.Club;
 import ru.kpfu.itis.group400.stashkov.entity.Event;
+import ru.kpfu.itis.group400.stashkov.exception.ClubNotFoundException;
 import ru.kpfu.itis.group400.stashkov.repository.ClubRepository;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
-public class EventWrapper {
+public class EventMapper {
 
     private final ClubRepository clubRepository;
 
     public Event toEntity(CreateEventRequestDto request) {
-        Club club = clubRepository.findById(request.getClubId())
-                .orElseThrow(() -> new RuntimeException("Club not found: " + request.getClubId()));
+
+        Long clubId = request.getClubId();
+
+        if (!clubRepository.existsById(clubId)) {
+            throw new ClubNotFoundException("club not found", clubId);
+        }
+        log.info("club for new event exists with id {}", clubId);
         Event event = new Event();
-        event.setClub(club);
+        event.setClub(clubRepository.getReferenceById(clubId));
         event.setTitle(request.getTitle());
         event.setAddress(request.getAddress());
         event.setDateTime(request.getDateTime());

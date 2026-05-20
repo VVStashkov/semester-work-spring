@@ -1,11 +1,11 @@
-package ru.kpfu.itis.group400.stashkov.controller;
+package ru.kpfu.itis.group400.stashkov.controller.rest;
 
 import ru.kpfu.itis.group400.stashkov.api.generated.api.EventApi;
 import ru.kpfu.itis.group400.stashkov.api.generated.dto.CreateEventRequestDto;
 import ru.kpfu.itis.group400.stashkov.api.generated.dto.EventDto;
 import ru.kpfu.itis.group400.stashkov.api.generated.dto.UpdateEventRequestDto;
 import ru.kpfu.itis.group400.stashkov.service.EventService;
-import ru.kpfu.itis.group400.stashkov.service.EventWrapper;
+import ru.kpfu.itis.group400.stashkov.service.mapper.EventMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
@@ -15,9 +15,9 @@ import java.util.List;
 public class EventController implements EventApi {
 
     private final EventService eventService;
-    private final EventWrapper eventWrapper;
+    private final EventMapper eventWrapper;
 
-    public EventController(EventService eventService, EventWrapper eventWrapper) {
+    public EventController(EventService eventService, EventMapper eventWrapper) {
         this.eventService = eventService;
         this.eventWrapper = eventWrapper;
     }

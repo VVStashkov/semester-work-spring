@@ -15,6 +15,7 @@ import ru.kpfu.itis.group400.stashkov.dto.UserDto;
 import ru.kpfu.itis.group400.stashkov.entity.Role;
 import ru.kpfu.itis.group400.stashkov.entity.User;
 import ru.kpfu.itis.group400.stashkov.repository.UserRepository;
+import ru.kpfu.itis.group400.stashkov.service.mapper.UserMapper;
 
 import java.io.UnsupportedEncodingException;
 import java.util.List;
@@ -30,17 +31,18 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final MailProperties mailProperties;
     private final JavaMailSender mailSender;
+    private final UserMapper userMapper;
 
     public List<UserDto> getAll() {
         return userRepository.findAll().stream()
-                .map(this::convertToDto)
+                .map(userMapper::toDto)
                 .collect(Collectors.toList());
     }
 
     public UserDto findByEmail(String email) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException(email));
-        return convertToDto(user);
+        return userMapper.toDto(user);
     }
 
     @Transactional
@@ -72,17 +74,6 @@ public class UserService {
             return true;
         }
         return false;
-    }
-
-    public User findUserByEmail(String email) {
-        return userRepository.findByEmail(email)
-                .orElseThrow(() -> new UsernameNotFoundException(email));
-    }
-
-    private UserDto convertToDto(User user) {
-        if (user == null) return null;
-        return new UserDto(user.getId(), user.getEmail(), user.getName(),
-                user.getRegisteredAt(), user.getRole(), user.isEnabled());
     }
 
     private void sendVerificationMail(CreateUserDto createUserDto, String verificationCode) {
