@@ -50,7 +50,7 @@ app:
     comment: 50
     event: 10
     event-registration: 50
-    tag: 20
+    tag: 10
     topic: 10
   cache:
     ttl: 10m

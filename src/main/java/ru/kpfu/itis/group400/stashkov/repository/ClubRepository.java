@@ -61,4 +61,6 @@ public interface ClubRepository extends JpaRepository<Club, Long> {
             Pageable pageable
     );
 
+    Page<Club> findUserClubs(String email, Pageable pageable);
+
 }

@@ -1,0 +1,126 @@
+package ru.kpfu.itis.group400.stashkov.service;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Limit;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import ru.kpfu.itis.group400.stashkov.dto.ClubDto;
+import ru.kpfu.itis.group400.stashkov.dto.CreateClubDto;
+import ru.kpfu.itis.group400.stashkov.entity.Club;
+import ru.kpfu.itis.group400.stashkov.entity.ClubMember;
+import ru.kpfu.itis.group400.stashkov.entity.Tag;
+import ru.kpfu.itis.group400.stashkov.entity.User;
+import ru.kpfu.itis.group400.stashkov.exception.ClubNotFoundException;
+import ru.kpfu.itis.group400.stashkov.exception.UserNotFoundException;
+import ru.kpfu.itis.group400.stashkov.repository.ClubMemberRepository;
+import ru.kpfu.itis.group400.stashkov.repository.ClubRepository;
+import ru.kpfu.itis.group400.stashkov.repository.TagRepository;
+import ru.kpfu.itis.group400.stashkov.repository.UserRepository;
+import ru.kpfu.itis.group400.stashkov.service.mapper.ClubMapper;
+
+import java.util.List;
+
+
+@Service
+@Slf4j
+@RequiredArgsConstructor
+public class ClubService {
+
+    private final UserRepository userRepository;
+    private final ClubRepository clubRepository;
+    private final ClubMemberRepository clubMemberRepository;
+    private final TagRepository tagRepository;
+    private final ClubMapper clubMapper;
+
+    @Transactional(readOnly = true)
+    public Page<ClubDto> findAllClub(Pageable pageable) {
+        return clubRepository.findAll(pageable).map(clubMapper::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ClubDto> searchClubByNameAndTags(String name, List<String> tags, Pageable pageable) {
+        if ((name == null || name.isEmpty()) && (tags == null || tags.isEmpty())) {
+            return clubRepository.findAll(pageable).map(clubMapper::toDto);
+        }
+        if (name == null || name.isEmpty()) {
+            return clubRepository.findByTagNamesPageable(tags, pageable).map(clubMapper::toDto);
+        }
+
+        if (tags == null || tags.isEmpty()) {
+            return clubRepository.findByNamePageable(name, pageable).map(clubMapper::toDto);
+        }
+        return clubRepository.findByNameAndTagNamesPageable(name, tags, pageable).map(clubMapper::toDto);
+    }
+
+    @Transactional
+    public ClubDto findClubById(Long id) {
+        return clubRepository.findById(id).map(clubMapper::toDto)
+                .orElseThrow(() -> new ClubNotFoundException("club not found"));
+    }
+
+    @Transactional
+    public ClubDto createClub(CreateClubDto createClubDto, String emailCreator) {
+        User user = userRepository.findByEmail(emailCreator).orElseThrow(
+                () -> new UserNotFoundException(String.format("user not found for email %s", emailCreator)));
+        Club club = clubMapper.toEntity(createClubDto, user);
+        Club savedClub = clubRepository.save(club);
+        return clubMapper.toDto(savedClub);
+    }
+
+    @Transactional
+    public void joinClub(Long clubId, String userEmail) {
+
+        User user = userRepository.findByEmail(userEmail).orElseThrow(
+                () -> new UserNotFoundException("user not found for email " + userEmail));
+
+        if (clubMemberRepository.existsByUserIdAndClubId(user.getId(), clubId)) {
+            throw new IllegalStateException("User already joined this club");
+        }
+        Club club = getClubEntity(clubId);
+        ClubMember member = new ClubMember();
+        member.setUser(user);
+        member.setClub(club);
+        member.setRole(ClubMember.MemberRole.MEMBER);
+        clubMemberRepository.save(member);
+    }
+
+    @Transactional
+    public void leaveClub(Long clubId, String userEmail) {
+        User user = userRepository.findByEmail(userEmail).orElseThrow(
+                () -> new UserNotFoundException("user not found for email " + userEmail));
+        ClubMember member = clubMemberRepository.findByUserIdAndClubId(userEmail, clubId)
+                .orElseThrow(() -> new IllegalStateException("User not a member of this club"));
+        clubMemberRepository.delete(member);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isMember(String userEmail, Long clubId) {
+        User user = getUserByEmail(userEmail);
+        return clubMemberRepository.existsByUserIdAndClubId(user.getId(), clubId);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ClubDto> findUserClubs(String email, Pageable pageable) {
+        getUserByEmail(email);
+        return clubRepository.findUserClubs(email, pageable).map(clubMapper::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<String> getAllTagNames(Pageable pageable) {
+        return tagRepository.findAllByOrderByClubsCountDesc(Limit.of(10), pageable).map(Tag::getName);
+    }
+
+    public User getUserByEmail(String userEmail) {
+        return userRepository.findByEmail(userEmail).orElseThrow(
+                () -> new UserNotFoundException("user not found for email " + userEmail));
+    }
+
+    public Club getClubEntity(Long id) {
+        return clubRepository.findById(id)
+                .orElseThrow(() -> new ClubNotFoundException("Club not found", id));
+    }
+
+}
