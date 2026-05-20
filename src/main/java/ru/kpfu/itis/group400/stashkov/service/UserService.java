@@ -39,10 +39,9 @@ public class UserService {
                 .collect(Collectors.toList());
     }
 
-    public UserDto findByEmail(String email) {
-        User user = userRepository.findByEmail(email)
+    public User findByEmail(String email) {
+        return userRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException(email));
-        return userMapper.toDto(user);
     }
 
     @Transactional

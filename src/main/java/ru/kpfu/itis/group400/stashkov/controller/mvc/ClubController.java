@@ -1,5 +1,6 @@
 package ru.kpfu.itis.group400.stashkov.controller.mvc;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -31,7 +32,7 @@ public class ClubController {
     private final ClubService clubService;
     private final PaginationProperties paginationProperties;
 
-    @GetExchange
+    @GetMapping
     public String listClubs(@RequestParam(defaultValue = "0") int page,
                             @RequestParam(defaultValue = "10") int size,
                             @RequestParam(required = false) String name,
@@ -59,7 +60,7 @@ public class ClubController {
         } else {
             model.addAttribute("isMember", false);
         }
-        //todo Здесь можно добавить список топиков (через TopicService)
+        //todo  add list of topics
 //         model.addAttribute("topics", topicService.findByClubId(id, Pageable.ofSize(5)));
         return "club-details";
     }
@@ -69,16 +70,27 @@ public class ClubController {
                                  @RequestParam(defaultValue = "10") int size,
                                  Model model) {
         Pageable pageable = PageRequest.of(page, size);
+        model.addAttribute("club", new CreateClubDto());
         model.addAttribute("allTags", clubService.getAllTagNames(pageable));
         return "create-club";
     }
 
     @PostMapping("/create")
-    public String createClub(@ModelAttribute("club") CreateClubDto createClubDto,
-                             @AuthenticationPrincipal UserDetails currentUser) {
+    public String createClub(@Valid @ModelAttribute("club") CreateClubDto createClubDto,
+                             BindingResult result,
+                             @RequestParam(defaultValue = "0") int page,
+                             @RequestParam(defaultValue = "10") int size,
+                             @AuthenticationPrincipal UserDetails currentUser,
+                             Model model) {
         if (currentUser == null) {
             return "redirect:/login";
         }
+        if (result.hasErrors()) {
+            Pageable pageable = PageRequest.of(page, size);
+            model.addAttribute("allTags", clubService.getAllTagNames(pageable));
+            return "create-club";
+        }
+
         clubService.createClub(createClubDto, currentUser.getUsername());
         return "redirect:/clubs";
     }

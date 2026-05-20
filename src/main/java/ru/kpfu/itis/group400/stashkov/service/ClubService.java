@@ -29,6 +29,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ClubService {
 
+    private final UserService userService;
     private final UserRepository userRepository;
     private final ClubRepository clubRepository;
     private final ClubMemberRepository clubMemberRepository;
@@ -98,24 +99,19 @@ public class ClubService {
 
     @Transactional(readOnly = true)
     public boolean isMember(String userEmail, Long clubId) {
-        User user = getUserByEmail(userEmail);
+        User user = userService.findByEmail(userEmail);
         return clubMemberRepository.existsByUserIdAndClubId(user.getId(), clubId);
     }
 
     @Transactional(readOnly = true)
     public Page<ClubDto> findUserClubs(String email, Pageable pageable) {
-        getUserByEmail(email);
+        userService.findByEmail(email);
         return clubRepository.findUserClubs(email, pageable).map(clubMapper::toDto);
     }
 
     @Transactional(readOnly = true)
     public Page<String> getAllTagNames(Pageable pageable) {
-        return tagRepository.findAllByOrderByClubsCountDesc(Limit.of(10), pageable).map(Tag::getName);
-    }
-
-    public User getUserByEmail(String userEmail) {
-        return userRepository.findByEmail(userEmail).orElseThrow(
-                () -> new UserNotFoundException("user not found for email " + userEmail));
+        return tagRepository.findAllByOrderByClubsCountDesc(pageable).map(Tag::getName);
     }
 
     public Club getClubEntity(Long id) {

@@ -5,3 +5,4 @@ public class UserNotFoundException extends RuntimeException {
         super(message);
     }
 }
+//todo добавить в GlobalExceptionHandler

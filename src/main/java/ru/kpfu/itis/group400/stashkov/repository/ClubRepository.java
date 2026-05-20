@@ -61,6 +61,9 @@ public interface ClubRepository extends JpaRepository<Club, Long> {
             Pageable pageable
     );
 
+    @Query("SELECT DISTINCT c FROM Club c " +
+            "LEFT JOIN ClubMember cm ON cm.club = c " +
+            "WHERE c.owner.email = :email OR cm.user.email = :email")
     Page<Club> findUserClubs(String email, Pageable pageable);
 
 }
