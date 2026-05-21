@@ -8,12 +8,16 @@ import org.springframework.web.servlet.ModelAndView;
 import ru.kpfu.itis.group400.stashkov.exception.ClubNotFoundException;
 import ru.kpfu.itis.group400.stashkov.exception.EventStatusNotFoundException;
 import ru.kpfu.itis.group400.stashkov.exception.MemberRoleNotFoundException;
+import ru.kpfu.itis.group400.stashkov.exception.TopicNotFoundException;
+import ru.kpfu.itis.group400.stashkov.exception.TopicServiceException;
+import ru.kpfu.itis.group400.stashkov.exception.UserNotFoundException;
 
 @Slf4j
 @ControllerAdvice(basePackages = "ru/kpfu/itis/group400/stashkov/controller/mvc" )
 public class MvcExceptionHandler {
 
-    @ExceptionHandler({ClubNotFoundException.class, EventStatusNotFoundException.class, MemberRoleNotFoundException.class})
+    @ExceptionHandler({ClubNotFoundException.class, EventStatusNotFoundException.class, MemberRoleNotFoundException.class,
+                        TopicNotFoundException.class, UserNotFoundException.class})
     public ModelAndView handleNotFound(Exception ex) {
         log.error("Client error: {}", ex.getMessage(), ex);
         ModelAndView mav = new ModelAndView("error");
@@ -24,7 +28,7 @@ public class MvcExceptionHandler {
         return mav;
     }
 
-    @ExceptionHandler(Exception.class)
+    @ExceptionHandler({Exception.class, TopicServiceException.class})
     public ModelAndView handleGenericException(Exception ex) {
         log.error("Internal server error", ex);
         ModelAndView mav = new ModelAndView("error");

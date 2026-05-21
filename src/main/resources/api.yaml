@@ -1,13 +1,69 @@
 openapi: 3.0.3
 info:
-  title: Event API
-  version: 1.0.0
+  title: Clubs REST API
+  version: 2.0.0
 servers:
-  - url: /
+  - url: /api
 tags:
+  - name: auth
   - name: event
+  - name: comment
 
 paths:
+  /auth/login:
+    post:
+      tags: [auth]
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequestDto'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JwtResponseDto'
+  /auth/refresh:
+    post:
+      tags: [auth]
+      operationId: refreshToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshTokenRequestDto'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JwtResponseDto'
+  /auth/register:
+    post:
+      tags: [auth]
+      operationId: register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequestDto'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDto'
+        '400':
+          description: Bad Request
+
   /events:
     get:
       tags: [event]
@@ -83,6 +139,58 @@ paths:
         '404':
           description: Not Found
 
+  /comments/topic/{topicId}:
+    get:
+      tags: [comment]
+      operationId: getCommentsByTopic
+      parameters:
+        - name: topicId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageCommentDto'
+        '404':
+          description: Topic not found
+  /comments:
+    post:
+      tags: [comment]
+      operationId: addComment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCommentRequestDto'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentDto'
+        '400':
+          description: Bad Request
+        '401':
+          description: Unauthorized
+
 components:
   parameters:
     IdParam:
@@ -94,6 +202,56 @@ components:
         format: int64
 
   schemas:
+    LoginRequestDto:
+      type: object
+      required: [login, password]
+      properties:
+        login:
+          type: string
+        password:
+          type: string
+    RefreshTokenRequestDto:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+    RegisterRequestDto:
+      type: object
+      required: [email, password, name]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+        name:
+          type: string
+    JwtResponseDto:
+      type: object
+      required: [accessToken, refreshToken]
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+    UserDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        email:
+          type: string
+        name:
+          type: string
+        registeredAt:
+          type: string
+          format: date-time
+        role:
+          type: string
+        enabled:
+          type: boolean
+
     EventDto:
       type: object
       required: [id, clubId, title, dateTime, status]
@@ -116,7 +274,6 @@ components:
         status:
           type: string
           enum: [PLANNED, COMPLETED, CANCELED]
-
     CreateEventRequestDto:
       type: object
       required: [clubId, title, dateTime]
@@ -137,7 +294,6 @@ components:
           type: string
           enum: [PLANNED, COMPLETED, CANCELED]
           default: PLANNED
-
     UpdateEventRequestDto:
       type: object
       properties:
@@ -153,3 +309,47 @@ components:
         status:
           type: string
           enum: [PLANNED, COMPLETED, CANCELED]
+
+    CommentDto:
+      type: object
+      required: [id, text, createdAt, authorId, authorName]
+      properties:
+        id:
+          type: integer
+          format: int64
+        text:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        authorId:
+          type: integer
+          format: int64
+        authorName:
+          type: string
+    CreateCommentRequestDto:
+      type: object
+      required: [topicId, text]
+      properties:
+        topicId:
+          type: integer
+          format: int64
+        text:
+          type: string
+          minLength: 1
+
+    PageCommentDto:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/CommentDto'
+        totalPages:
+          type: integer
+        totalElements:
+          type: integer
+        size:
+          type: integer
+        number:
+          type: integer

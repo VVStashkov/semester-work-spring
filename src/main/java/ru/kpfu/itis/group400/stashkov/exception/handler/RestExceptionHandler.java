@@ -3,14 +3,16 @@ package ru.kpfu.itis.group400.stashkov.exception.handler;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 import ru.kpfu.itis.group400.stashkov.exception.ClubNotFoundException;
 import ru.kpfu.itis.group400.stashkov.exception.EventStatusNotFoundException;
 import ru.kpfu.itis.group400.stashkov.exception.MemberRoleNotFoundException;
+import ru.kpfu.itis.group400.stashkov.exception.TopicNotFoundException;
+import ru.kpfu.itis.group400.stashkov.exception.UserNotFoundException;
 
 @Slf4j
-@ControllerAdvice(basePackages = "ru/kpfu/itis/group400/stashkov/controller/rest" )
+@RestControllerAdvice(basePackages = "ru/kpfu/itis/group400/stashkov/controller/rest" )
 public class RestExceptionHandler {
 
     @ExceptionHandler(ClubNotFoundException.class)
@@ -33,6 +35,27 @@ public class RestExceptionHandler {
         log.error(ex.getMessage());
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(new ErrorResponse("incorrect member name", ex.getMessage()));
+    }
+
+    @ExceptionHandler(TopicNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleTopicNotFound(TopicNotFoundException ex) {
+        log.error(ex.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse("incorrect topic id", ex.getMessage()));
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleUserNotFound(UserNotFoundException ex) {
+        log.error(ex.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse("incorrect topic id", ex.getMessage()));
+    }
+
+    @ExceptionHandler(SecurityException.class)
+    public ResponseEntity<ErrorResponse> handleSecurityException(SecurityException ex) {
+        log.error(ex.getMessage());
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(new ErrorResponse("Forbidden", ex.getMessage()));
     }
 
     @ExceptionHandler(Exception.class)

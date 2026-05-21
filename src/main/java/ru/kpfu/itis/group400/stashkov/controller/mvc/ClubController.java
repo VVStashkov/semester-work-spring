@@ -16,11 +16,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.service.annotation.GetExchange;
 import ru.kpfu.itis.group400.stashkov.config.properties.PaginationProperties;
 import ru.kpfu.itis.group400.stashkov.dto.ClubDto;
 import ru.kpfu.itis.group400.stashkov.dto.CreateClubDto;
 import ru.kpfu.itis.group400.stashkov.service.ClubService;
+import ru.kpfu.itis.group400.stashkov.service.TopicService;
 
 import java.util.List;
 
@@ -30,6 +30,7 @@ import java.util.List;
 public class ClubController {
 
     private final ClubService clubService;
+    private final TopicService topicService;
     private final PaginationProperties paginationProperties;
 
     @GetMapping
@@ -60,8 +61,7 @@ public class ClubController {
         } else {
             model.addAttribute("isMember", false);
         }
-        //todo  add list of topics
-//         model.addAttribute("topics", topicService.findByClubId(id, Pageable.ofSize(5)));
+         model.addAttribute("topics", topicService.findTopicsByClubId(id, Pageable.ofSize(5)));
         return "club-details";
     }
 
