@@ -1,12 +1,11 @@
 package ru.kpfu.itis.group400.stashkov.service.mapper;
 
 import org.springframework.stereotype.Component;
-import ru.kpfu.itis.group400.stashkov.api.generated.dto.CreateTopicRequestDto;
-import ru.kpfu.itis.group400.stashkov.api.generated.dto.TopicDto;
+import ru.kpfu.itis.group400.stashkov.dto.CreateTopicDto;
+import ru.kpfu.itis.group400.stashkov.dto.TopicDto;
 import ru.kpfu.itis.group400.stashkov.entity.Club;
 import ru.kpfu.itis.group400.stashkov.entity.Topic;
 import ru.kpfu.itis.group400.stashkov.entity.User;
-
 
 import java.util.List;
 
@@ -15,26 +14,26 @@ public class TopicMapper {
 
     public TopicDto toDto(Topic topic) {
         if (topic == null) return null;
-        TopicDto dto = new TopicDto();
-        dto.setId(topic.getId());
-        dto.setTitle(topic.getTitle());
-        dto.setContent(topic.getContent());
-        dto.setCreatedAt(topic.getCreatedAt());
-        dto.setAuthorId(topic.getAuthor().getId());
-        dto.setAuthorName(topic.getAuthor().getName());
-        dto.setClubId(topic.getClub().getId());
-        dto.setImageUrls(topic.getImageUrls());
-        dto.setCommentCount(topic.getComments().size());
-        return dto;
+        return new TopicDto(
+                topic.getId(),
+                topic.getTitle(),
+                topic.getContent(),
+                topic.getCreatedAt(),
+                topic.getAuthor().getId(),
+                topic.getAuthor().getName(),
+                topic.getClub().getId(),
+                topic.getImageUrls(),
+                topic.getComments().size()
+        );
     }
 
-    public Topic toEntity(CreateTopicRequestDto dto, User author, Club club, List<String> imageUrls) {
+    public Topic toEntity(CreateTopicDto dto, User author, Club club, List<String> imagePaths) {
         Topic topic = new Topic();
-        topic.setTitle(dto.getTitle());
-        topic.setContent(dto.getContent());
+        topic.setTitle(dto.title());
+        topic.setContent(dto.content());
         topic.setAuthor(author);
         topic.setClub(club);
-        topic.setImageUrls(imageUrls);
+        topic.setImageUrls(imagePaths);
         return topic;
     }
 }

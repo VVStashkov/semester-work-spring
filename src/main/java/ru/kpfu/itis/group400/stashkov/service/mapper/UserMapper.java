@@ -2,6 +2,7 @@ package ru.kpfu.itis.group400.stashkov.service.mapper;
 
 import org.springframework.stereotype.Component;
 import ru.kpfu.itis.group400.stashkov.api.generated.dto.UserDto;
+import ru.kpfu.itis.group400.stashkov.entity.Role;
 import ru.kpfu.itis.group400.stashkov.entity.User;
 
 @Component
@@ -14,7 +15,7 @@ public class UserMapper {
         dto.setEmail(user.getEmail());
         dto.setName(user.getName());
         dto.setRegisteredAt(user.getRegisteredAt());
-        dto.setRole(ru.kpfu.itis.group400.stashkov.api.generated.dto.UserDto.RoleEnum.valueOf(user.getRole().name()));
+        dto.setRole(user.getRole().name());
         dto.setEnabled(user.isEnabled());
         return dto;
     }
