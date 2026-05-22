@@ -13,4 +13,5 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     List<Event> findByClubId(Long clubId);
     Page<Event> findByClubId(Long clubId, Pageable pageable);
     List<Event> findByDateTimeAfter(LocalDateTime dateTime);
+    Page<Event> findByDateTimeAfter(LocalDateTime dateTime, Pageable pageable);
 }

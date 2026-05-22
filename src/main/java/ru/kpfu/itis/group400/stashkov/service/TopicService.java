@@ -4,12 +4,13 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import ru.kpfu.itis.group400.stashkov.api.generated.dto.ShortTopicDto;
 import ru.kpfu.itis.group400.stashkov.dto.CreateTopicDto;
-import ru.kpfu.itis.group400.stashkov.dto.ShortTopicDto;
 import ru.kpfu.itis.group400.stashkov.dto.TopicDto;
 import ru.kpfu.itis.group400.stashkov.entity.Club;
 import ru.kpfu.itis.group400.stashkov.entity.ClubMember;
@@ -90,8 +91,9 @@ public class TopicService {
     }
 
     @Transactional(readOnly = true)
-    public Page<ShortTopicDto> findTopicsByClubId(Long clubId, Pageable pageable) {
-        return topicRepository.findTopicDtosByClubId(clubId, pageable);
+    public Page<ShortTopicDto> findShortTopicsByClubId(Long clubId, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return topicRepository.findTopicDtosByClubId(clubId, pageable).map(topicMapper::toShortDto);
     }
 
     @Transactional

@@ -1,6 +1,7 @@
 package ru.kpfu.itis.group400.stashkov.service.mapper;
 
 import org.springframework.stereotype.Component;
+import ru.kpfu.itis.group400.stashkov.api.generated.dto.ShortTopicDto;
 import ru.kpfu.itis.group400.stashkov.dto.CreateTopicDto;
 import ru.kpfu.itis.group400.stashkov.dto.TopicDto;
 import ru.kpfu.itis.group400.stashkov.entity.Club;
@@ -25,6 +26,18 @@ public class TopicMapper {
                 topic.getImageUrls(),
                 topic.getComments().size()
         );
+    }
+
+    public ShortTopicDto toShortDto(ru.kpfu.itis.group400.stashkov.dto.ShortTopicDto topic) {
+        if (topic == null) return null;
+        ShortTopicDto shortTopicDto = new ShortTopicDto();
+        shortTopicDto.setId(topic.id());
+        shortTopicDto.setTitle(topic.title());
+        shortTopicDto.setContent(topic.content());
+        shortTopicDto.setCreatedAt(topic.createdAt());
+        shortTopicDto.setClubId(topic.clubId());
+        shortTopicDto.commentCount((int)topic.commentCount());
+        return shortTopicDto;
     }
 
     public Topic toEntity(CreateTopicDto dto, User author, Club club, List<String> imagePaths) {

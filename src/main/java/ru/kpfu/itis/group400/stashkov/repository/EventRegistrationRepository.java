@@ -14,6 +14,7 @@ public interface EventRegistrationRepository extends JpaRepository<EventRegistra
     List<EventRegistration> findByEventId(Long eventId);
     Page<EventRegistration> findByEventId(Long eventId, Pageable pageable);
     List<EventRegistration> findByUserId(Long userId);
+    Page<EventRegistration> findByUserEmail(String email, Pageable pageable);
     Page<EventRegistration> findByUserId(Long userId, Pageable pageable);
     long countByEventId(Long eventId);
 }

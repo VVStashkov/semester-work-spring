@@ -61,7 +61,7 @@ public class ClubController {
         } else {
             model.addAttribute("isMember", false);
         }
-         model.addAttribute("topics", topicService.findTopicsByClubId(id, Pageable.ofSize(5)));
+         model.addAttribute("topics", topicService.findShortTopicsByClubId(id, 0, 5));
         return "club-details";
     }
 
