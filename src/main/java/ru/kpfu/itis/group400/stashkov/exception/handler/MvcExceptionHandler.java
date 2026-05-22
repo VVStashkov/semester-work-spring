@@ -15,7 +15,7 @@ import ru.kpfu.itis.group400.stashkov.exception.TopicServiceException;
 import ru.kpfu.itis.group400.stashkov.exception.UserNotFoundException;
 
 @Slf4j
-@ControllerAdvice(basePackages = "ru/kpfu/itis/group400/stashkov/controller/mvc" )
+@ControllerAdvice(basePackages = "ru.kpfu.itis.group400.stashkov.controller.mvc")
 public class MvcExceptionHandler {
 
     @ExceptionHandler({ClubNotFoundException.class, EventStatusNotFoundException.class, MemberRoleNotFoundException.class,

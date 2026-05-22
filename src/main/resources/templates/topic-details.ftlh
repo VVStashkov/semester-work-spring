@@ -1,7 +1,7 @@
 <#import "layout.ftlh" as layout>
 <@layout.page title="${topic.title()}">
     <h1>${topic.title()}</h1>
-    <p><strong>Автор:</strong> ${topic.authorName()} | <strong>Дата:</strong> ${topic.createdAt()}</p>
+    <p><strong>Автор:</strong> ${topic.authorName()} | <strong>Дата:</strong> <span id="topicDate">${topic.createdAt()}</span></p>
     <div class="card mb-4">
         <div class="card-body">
             ${topic.content()?no_esc}
@@ -39,6 +39,31 @@
     </#if>
 
     <script>
+        function formatDate(dateValue) {
+            if (!dateValue) return '';
+            if (Array.isArray(dateValue)) {
+                const [year, month, day, hour, minute, second] = dateValue;
+                const date = new Date(year, month - 1, day, hour, minute, second);
+                return date.toLocaleString('ru-RU', {
+                    day: '2-digit', month: '2-digit', year: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                });
+            }
+            const date = new Date(dateValue);
+            if (isNaN(date.getTime())) return dateValue;
+            return date.toLocaleString('ru-RU', {
+                day: '2-digit', month: '2-digit', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+        }
+
+        const topicDateSpan = document.getElementById('topicDate');
+        if (topicDateSpan) {
+            let rawDate = topicDateSpan.innerText;
+            if (rawDate.startsWith('[')) rawDate = JSON.parse(rawDate);
+            topicDateSpan.innerText = formatDate(rawDate);
+        }
+
         const topicId = ${topic.id()};
         let currentPage = 0;
         let loading = false;
@@ -54,13 +79,12 @@
                     data.content.forEach(comment => {
                         const div = document.createElement('div');
                         div.className = 'card mb-2';
-                        div.innerHTML = `
-                            <div class="card-body">
-                                <strong>${'$'}{comment.authorName}</strong>
-                                <small class="text-muted">${'$'}{comment.createdAt}</small>
-                                <p class="mt-2">${'$'}{comment.text}</p>
-                            </div>
-                        `;
+                        const formattedDate = formatDate(comment.createdAt);
+                        div.innerHTML = '<div class="card-body">' +
+                            '<strong>' + escapeHtml(comment.authorName) + '</strong> ' +
+                            '<small class="text-muted">' + formattedDate + '</small>' +
+                            '<p class="mt-2">' + escapeHtml(comment.text) + '</p>' +
+                            '</div>';
                         container.appendChild(div);
                     });
                     if (data.totalPages > currentPage + 1) {
@@ -76,16 +100,25 @@
                 .catch(err => console.error(err));
         }
 
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+
         loadComments();
 
         document.getElementById('submitComment')?.addEventListener('click', () => {
             const text = document.getElementById('newCommentText').value.trim();
             if (!text) return;
-
             fetch('/api/comments', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                credentials: 'include',  // важно: отправляет куку JSESSIONID
+                credentials: 'include',
                 body: JSON.stringify({ topicId: topicId, text: text })
             })
                 .then(response => {

@@ -16,7 +16,7 @@ import ru.kpfu.itis.group400.stashkov.exception.TopicServiceException;
 import ru.kpfu.itis.group400.stashkov.exception.UserNotFoundException;
 
 @Slf4j
-@RestControllerAdvice(basePackages = "ru/kpfu/itis/group400/stashkov/controller/rest" )
+@RestControllerAdvice(basePackages = "ru.kpfu.itis.group400.stashkov.controller.rest")
 public class RestExceptionHandler {
 
     @ExceptionHandler(ClubNotFoundException.class)
