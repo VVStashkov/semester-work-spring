@@ -36,12 +36,6 @@ public class ClubMapper {
         club.setOwner(owner);
         Set<Tag> tags = tagRepository.findByNameIn(createClubDto.tagNames());
         club.setTags(tags);
-        club.setTags(createClubDto.tagNames().stream()
-                .map(tag -> {
-                    Tag tagEntity = new Tag();
-                    tagEntity.setName(tag);
-                    return tagEntity;
-                }).collect(Collectors.toSet()));
         return club;
     }
 

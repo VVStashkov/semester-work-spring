@@ -44,7 +44,7 @@ public class ClubService {
     @Transactional(readOnly = true)
     public Page<ClubDto> searchClubByNameAndTags(String name, List<String> tags, Pageable pageable) {
         if ((name == null || name.isEmpty()) && (tags == null || tags.isEmpty())) {
-            return clubRepository.findAll(pageable).map(clubMapper::toDto);
+            return clubRepository.findClubsWithMembersAboveAverage(pageable).map(clubMapper::toDto);
         }
         if (name == null || name.isEmpty()) {
             return clubRepository.findByTagNamesPageable(tags, pageable).map(clubMapper::toDto);

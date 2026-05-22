@@ -3,7 +3,7 @@ package ru.kpfu.itis.group400.stashkov.controller.mvc;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import ru.kpfu.itis.group400.stashkov.service.UserService;
 
@@ -13,7 +13,7 @@ public class VerificationController {
 
     private final UserService userService;
 
-    @PostMapping("verification")
+    @GetMapping("verification")
     public String verification(@RequestParam("code") String code, Model model) {
         boolean verified = userService.verifyUser(code);
         model.addAttribute("success", verified);
