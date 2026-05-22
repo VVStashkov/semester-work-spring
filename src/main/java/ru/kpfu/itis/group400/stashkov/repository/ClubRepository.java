@@ -14,9 +14,9 @@ import java.util.List;
 @Repository
 public interface ClubRepository extends JpaRepository<Club, Long> {
 
-    @Query("SELECT c FROM Club c " +
-            "WHERE (SELECT COUNT(m) FROM ClubMember m WHERE m.club = c) > " +
-            "(SELECT COUNT(m2) * 1.0 / COUNT(DISTINCT m2.club) FROM ClubMember m2)")
+    @Query("SELECT m.club FROM ClubMember m " +
+            "GROUP BY m.club " +
+            "HAVING COUNT(m) >= (SELECT COUNT(m2) * 1.0 / COUNT(DISTINCT m2.club) FROM ClubMember m2)")
     Page<Club> findClubsWithMembersAboveAverage(Pageable pageable);
 
     Page<Club> findAll(Pageable pageable);

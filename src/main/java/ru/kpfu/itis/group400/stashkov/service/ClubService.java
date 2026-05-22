@@ -44,13 +44,16 @@ public class ClubService {
     @Transactional(readOnly = true)
     public Page<ClubDto> searchClubByNameAndTags(String name, List<String> tags, Pageable pageable) {
         if ((name == null || name.isEmpty()) && (tags == null || tags.isEmpty())) {
+            log.info("name or tags is null or empty, use findClubsWithMembersAboveAverage");
             return clubRepository.findClubsWithMembersAboveAverage(pageable).map(clubMapper::toDto);
         }
         if (name == null || name.isEmpty()) {
+            log.info("name is empty, use findByTagNamesPageable");
             return clubRepository.findByTagNamesPageable(tags, pageable).map(clubMapper::toDto);
         }
 
         if (tags == null || tags.isEmpty()) {
+            log.info("tags is null or empty, use findByNamePageable");
             return clubRepository.findByNamePageable(name, pageable).map(clubMapper::toDto);
         }
         return clubRepository.findByNameAndTagNamesPageable(name, tags, pageable).map(clubMapper::toDto);
@@ -92,7 +95,7 @@ public class ClubService {
     public void leaveClub(Long clubId, String userEmail) {
         User user = userRepository.findByEmail(userEmail).orElseThrow(
                 () -> new UserNotFoundException("user not found for email " + userEmail));
-        ClubMember member = clubMemberRepository.findByUserIdAndClubId(userEmail, clubId)
+        ClubMember member = clubMemberRepository.findByUserEmailAndClubId(userEmail, clubId)
                 .orElseThrow(() -> new IllegalStateException("User not a member of this club"));
         clubMemberRepository.delete(member);
     }

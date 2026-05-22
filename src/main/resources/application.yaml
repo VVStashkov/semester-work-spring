@@ -29,11 +29,11 @@ spring:
   jpa:
     hibernate:
       ddl-auto: validate
-    show-sql: true
+    show-sql: false
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
-        format_sql: true
+        format_sql: false
 
   liquibase:
     change-log: classpath:db/changelog/db-changelog.xml
@@ -43,6 +43,16 @@ spring:
     compose:
       file: docker-compose.yaml
       enabled: true
+  freemarker:
+    enabled: true
+    suffix: .ftlh
+    template-loader-path: classpath:/templates/
+    cache: false
+    settings:
+      number_format: 0.##
+      datetime_format: yyyy-MM-dd HH:mm:ss
+      date_format: yyyy-MM-dd
+      time_format: HH:mm:ss
 app:
   pagination:
     club: 20
@@ -64,6 +74,8 @@ mail:
   from: ${spring.mail.username}
   subject: Please verify your account
   content: "Dear $name, please follow the link below to verify your account: <a href=$url>VERIFY</a>"
+upload:
+  path: C:/Users/stash/IdeaProjects/ORIS/sem2/semester-work-spring/uploads
 logging:
   level:
     ru.kpfu.itis.group400.stashkov: DEBUG

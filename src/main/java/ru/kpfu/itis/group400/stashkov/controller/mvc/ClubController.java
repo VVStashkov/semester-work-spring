@@ -22,6 +22,7 @@ import ru.kpfu.itis.group400.stashkov.dto.CreateClubDto;
 import ru.kpfu.itis.group400.stashkov.service.ClubService;
 import ru.kpfu.itis.group400.stashkov.service.TopicService;
 
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @RequestMapping("/clubs")
@@ -31,7 +32,9 @@ public class ClubController {
 
     private final ClubService clubService;
     private final TopicService topicService;
+
     private final PaginationProperties paginationProperties;
+    private final DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     @GetMapping
     public String listClubs(@RequestParam(defaultValue = "0") int page,
@@ -54,6 +57,7 @@ public class ClubController {
                               Model model) {
         ClubDto club = clubService.findClubById(id);
         model.addAttribute("club", club);
+        model.addAttribute("formattedCreatedAt", club.createdAt().format(dateFormatter));
 
         if (currentUser != null) {
             boolean isMember = clubService.isMember(currentUser.getUsername(), id);
@@ -113,20 +117,6 @@ public class ClubController {
         }
         clubService.leaveClub(id, currentUser.getUsername());
         return "redirect:/clubs/" + id;
-    }
-
-    @GetMapping("/my-clubs")
-    public String myClubs(@AuthenticationPrincipal UserDetails currentUser,
-                          @RequestParam(defaultValue = "0") int page,
-                          @RequestParam(defaultValue = "10") int size,
-                          Model model) {
-        if (currentUser == null) {
-            return "redirect:/login";
-        }
-        Pageable pageable = PageRequest.of(page, size);
-        Page<ClubDto> clubs = clubService.findUserClubs(currentUser.getUsername(), pageable);
-        model.addAttribute("clubs", clubs);
-        return "my-clubs";
     }
 
 }

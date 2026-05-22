@@ -12,5 +12,5 @@ public record TopicDto(
         String authorName,
         Long clubId,
         List<String> imageUrls,
-        long commentCount
+        Long commentCount
 ) {}

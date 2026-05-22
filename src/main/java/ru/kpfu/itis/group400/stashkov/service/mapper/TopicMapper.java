@@ -24,7 +24,7 @@ public class TopicMapper {
                 topic.getAuthor().getName(),
                 topic.getClub().getId(),
                 topic.getImageUrls(),
-                topic.getComments().size()
+                (long) topic.getComments().size()
         );
     }
 
@@ -36,7 +36,7 @@ public class TopicMapper {
         shortTopicDto.setContent(topic.content());
         shortTopicDto.setCreatedAt(topic.createdAt());
         shortTopicDto.setClubId(topic.clubId());
-        shortTopicDto.commentCount((int)topic.commentCount());
+        shortTopicDto.setCommentCount(topic.commentCount() != null ? topic.commentCount().intValue() : 0);
         return shortTopicDto;
     }
 

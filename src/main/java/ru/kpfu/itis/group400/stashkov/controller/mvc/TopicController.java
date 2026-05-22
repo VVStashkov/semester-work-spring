@@ -18,6 +18,7 @@ import ru.kpfu.itis.group400.stashkov.service.ClubService;
 import ru.kpfu.itis.group400.stashkov.service.TopicService;
 import ru.kpfu.itis.group400.stashkov.service.UserService;
 
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Controller
@@ -27,6 +28,8 @@ public class TopicController {
 
     private final TopicService topicService;
     private final ClubService clubService;
+
+    private final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     @GetMapping("/clubs/{clubId}/create")
     public String showTopicCreateForm(@PathVariable Long clubId, Model model) {
@@ -62,6 +65,7 @@ public class TopicController {
                                Model model) {
         TopicDto topic = topicService.findTopicById(id);
         model.addAttribute("topic", topic);
+        model.addAttribute("formattedCreatedAt", topic.createdAt().format(dateTimeFormatter));
 
         if (currentUser != null) {
             boolean canDelete = topicService.canDeleteTopic(id, currentUser.getUsername());

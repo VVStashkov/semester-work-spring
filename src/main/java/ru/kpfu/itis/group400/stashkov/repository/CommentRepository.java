@@ -21,5 +21,5 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
             "WHERE c.topic.id = :topicId")
     Page<CommentWithAuthorDto> findCommentsByTopicId(@Param("topicId") Long topicId, Pageable pageable);
 
-
+    long countByTopicId(Long topicId);
 }

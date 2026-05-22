@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import ru.kpfu.itis.group400.stashkov.api.generated.api.CommentApi;
 import ru.kpfu.itis.group400.stashkov.api.generated.dto.CommentDto;
@@ -14,6 +15,7 @@ import ru.kpfu.itis.group400.stashkov.api.generated.dto.PageCommentDto;
 import ru.kpfu.itis.group400.stashkov.service.CommentService;
 
 @RestController
+@RequestMapping("/api")
 @RequiredArgsConstructor
 public class CommentRestController implements CommentApi {
 

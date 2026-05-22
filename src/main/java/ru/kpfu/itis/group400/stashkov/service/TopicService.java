@@ -21,6 +21,7 @@ import ru.kpfu.itis.group400.stashkov.exception.TopicNotFoundException;
 import ru.kpfu.itis.group400.stashkov.exception.TopicServiceException;
 import ru.kpfu.itis.group400.stashkov.exception.UserNotFoundException;
 import ru.kpfu.itis.group400.stashkov.repository.ClubRepository;
+import ru.kpfu.itis.group400.stashkov.repository.CommentRepository;
 import ru.kpfu.itis.group400.stashkov.repository.TopicRepository;
 import ru.kpfu.itis.group400.stashkov.repository.UserRepository;
 import ru.kpfu.itis.group400.stashkov.service.mapper.TopicMapper;
@@ -41,6 +42,7 @@ public class TopicService {
     private final TopicRepository topicRepository;
     private final ClubRepository clubRepository;
     private final UserRepository userRepository;
+    private final CommentRepository commentRepository;
     private final TopicMapper topicMapper;
 
     @Value("${upload.path:./uploads}")
@@ -83,11 +85,23 @@ public class TopicService {
 
     @Transactional(readOnly = true)
     public TopicDto findTopicById(Long id) {
-        TopicDto dto = topicRepository.findTopicDtoById(id);
-        if (dto == null) {
+        Topic topic = topicRepository.findTopicWithImagesById(id)
+                .orElseThrow(() -> new TopicNotFoundException("Topic not found with id: " + id));
+        Long commentCount = commentRepository.countByTopicId(id);
+        if (topic == null) {
             throw new TopicNotFoundException("Topic not found with id: " + id);
         }
-        return dto;
+        return new TopicDto(
+                topic.getId(),
+                topic.getTitle(),
+                topic.getContent(),
+                topic.getCreatedAt(),
+                topic.getAuthor().getId(),
+                topic.getAuthor().getName(),
+                topic.getClub().getId(),
+                List.copyOf(topic.getImageUrls()),
+                commentCount
+        );
     }
 
     @Transactional(readOnly = true)

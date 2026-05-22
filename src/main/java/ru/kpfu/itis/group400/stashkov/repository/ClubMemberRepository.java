@@ -12,6 +12,6 @@ import java.util.Optional;
 public interface ClubMemberRepository extends JpaRepository<ClubMember, Long> {
     List<ClubMember> findByClubId(Long clubId);
     Page<ClubMember> findByClubId(Long clubId, Pageable pageable);
-    Optional<ClubMember> findByUserIdAndClubId(String email, long clubId);
+    Optional<ClubMember> findByUserEmailAndClubId(String email, long clubId);
     boolean existsByUserIdAndClubId(Long userId, Long clubId);
 }

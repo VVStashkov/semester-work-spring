@@ -7,5 +7,5 @@ public record ShortTopicDto(Long id,
                             String content,
                             LocalDateTime createdAt,
                             Long clubId,
-                            long commentCount) {
+                            Long commentCount) {
 }
