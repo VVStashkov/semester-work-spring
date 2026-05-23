@@ -39,7 +39,6 @@ public class UserService {
     return userRepository.findAll().stream().map(userMapper::toDto).collect(Collectors.toList());
   }
 
-  @Cacheable(value = "users", key = "#email")
   public User findByEmail(String email) {
     return userRepository
         .findByEmail(email)
@@ -64,7 +63,6 @@ public class UserService {
     sendVerificationMail(createUserDto, user.getVerificationCode());
   }
 
-  @CacheEvict(value = "users", allEntries = true)
   @Transactional
   public void updateUserName(String email, String newName) {
     User user =
@@ -75,7 +73,6 @@ public class UserService {
     userRepository.save(user);
   }
 
-  @CacheEvict(value = "users", allEntries = true)
   @Transactional
   public boolean verifyUser(String code) {
     Optional<User> userOpt = userRepository.findByVerificationCode(code);

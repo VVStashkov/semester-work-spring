@@ -10,16 +10,14 @@ spring:
     host: smtp.gmail.com
     username: ${MAIL_USERNAME}
     password: ${MAIL_PASSWORD}
-    port: 587
+    port: 465
     properties:
       mail:
         smtp:
           auth: true
-          connectionTimeout: 50000
-          timeout: 50000
-          writeTimeout: 50000
-          starttls:
+          ssl:
             enable: true
+            trust: smtp.gmail.com
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}

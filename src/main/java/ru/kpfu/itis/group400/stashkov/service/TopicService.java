@@ -49,7 +49,6 @@ public class TopicService {
   @Value("${upload.path:./uploads}")
   private String uploadPath;
 
-  @CacheEvict(value = "topics", allEntries = true)
   @Transactional
   public TopicDto createTopic(Long clubId, CreateTopicDto createTopicDto, String authorEmail) {
     Club club =
@@ -89,7 +88,6 @@ public class TopicService {
     return urls;
   }
 
-  @Cacheable(value = "topics", key = "#id")
   @Transactional(readOnly = true)
   public TopicDto findTopicById(Long id) {
     Topic topic =
@@ -112,14 +110,12 @@ public class TopicService {
         commentCount);
   }
 
-  @Cacheable(value = "topics", key = "{#clubId, #page, #size}")
   @Transactional(readOnly = true)
   public Page<ShortTopicDto> findShortTopicsByClubId(Long clubId, int page, int size) {
     Pageable pageable = PageRequest.of(page, size);
     return topicRepository.findTopicDtosByClubId(clubId, pageable).map(topicMapper::toShortDto);
   }
 
-  @CacheEvict(value = "topics", allEntries = true)
   @Transactional
   public void deleteTopic(Long topicId, String currentUserEmail) {
     Topic topic =

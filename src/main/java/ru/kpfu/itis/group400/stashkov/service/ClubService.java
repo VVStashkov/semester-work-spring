@@ -60,7 +60,6 @@ public class ClubService {
         .map(clubMapper::toDto);
   }
 
-  @Cacheable(value = "clubs", key = "#id")
   @Transactional
   public ClubDto findClubById(Long id) {
     return clubRepository
@@ -69,7 +68,6 @@ public class ClubService {
         .orElseThrow(() -> new ClubNotFoundException("club not found"));
   }
 
-  @CacheEvict(value = "clubs", allEntries = true)
   @Transactional
   public ClubDto createClub(CreateClubDto createClubDto, String emailCreator) {
     User user =

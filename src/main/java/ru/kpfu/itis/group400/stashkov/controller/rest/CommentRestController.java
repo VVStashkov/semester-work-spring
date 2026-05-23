@@ -26,15 +26,8 @@ public class CommentRestController implements CommentApi {
       Long topicId, Integer page, Integer size) {
     int pageNum = page != null ? page : 0;
     int pageSize = size != null ? size : 10;
-    Page<CommentDto> commentDtoPage =
-        commentService.getCommentsByTopicId(topicId, pageNum, pageSize);
-
-    PageCommentDto pageCommentDto = new PageCommentDto();
-    pageCommentDto.setContent(commentDtoPage.getContent());
-    pageCommentDto.setTotalPages(commentDtoPage.getTotalPages());
-    pageCommentDto.setTotalElements((int) commentDtoPage.getTotalElements());
-    pageCommentDto.setSize(commentDtoPage.getSize());
-    pageCommentDto.setNumber(commentDtoPage.getNumber());
+    PageCommentDto pageCommentDto =
+        commentService.getCommentsPageDtoByTopicId(topicId, pageNum, pageSize);
     return ResponseEntity.ok(pageCommentDto);
   }
 

@@ -47,19 +47,16 @@ public class EventService {
     return eventRepository.findAll();
   }
 
-  @Cacheable(value = "events", key = "#id")
   @Transactional(readOnly = true)
   public Optional<Event> findById(Long id) {
     return eventRepository.findById(id);
   }
 
-  @CacheEvict(value = "events", allEntries = true)
   @Transactional
   public Event create(Event event) {
     return eventRepository.save(event);
   }
 
-  @CacheEvict(value = "events", allEntries = true)
   @Transactional
   public Optional<Event> update(Long id, Event updatedEvent) {
     return eventRepository
@@ -75,7 +72,6 @@ public class EventService {
             });
   }
 
-  @CacheEvict(value = "events", allEntries = true)
   @Transactional
   public boolean delete(Long id) {
     if (!eventRepository.existsById(id)) return false;
@@ -83,7 +79,6 @@ public class EventService {
     return true;
   }
 
-  @Cacheable(value = "events", key = "{#clubId, #page, #size}")
   @Transactional(readOnly = true)
   public Page<EventDto> findEventDtoByClubId(Long clubId, int page, int size) {
     Pageable pageable = PageRequest.of(page, size);
@@ -150,7 +145,6 @@ public class EventService {
     return eventRegistrationRepository.findByUserIdAndEventId(user.getId(), eventId).isPresent();
   }
 
-  @CacheEvict(value = "events", allEntries = true)
   @Transactional
   public EventDto createEvent(Long clubId, CreateEventDto createEventDto, String userEmail) {
     Club club =
@@ -183,7 +177,6 @@ public class EventService {
     return eventMapper.toDto(saved);
   }
 
-  @CacheEvict(value = "events", allEntries = true)
   @Transactional
   public Long updateEvent(Long eventId, UpdateEventDto updateEventDto, String userEmail) {
     Event event =
@@ -210,7 +203,6 @@ public class EventService {
     return club.getId();
   }
 
-  @CacheEvict(value = "events", allEntries = true)
   @Transactional
   public Long deleteEvent(Long eventId, String userEmail) {
     Event event =
