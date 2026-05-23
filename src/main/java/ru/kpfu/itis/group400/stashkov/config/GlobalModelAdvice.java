@@ -8,8 +8,8 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 @ControllerAdvice(basePackages = "ru.kpfu.itis.group400.stashkov.controller.mvc")
 public class GlobalModelAdvice {
 
-    @ModelAttribute("currentUser")
-    public UserDetails getCurrentUser(@AuthenticationPrincipal UserDetails currentUser) {
-        return currentUser;
-    }
+  @ModelAttribute("currentUser")
+  public UserDetails getCurrentUser(@AuthenticationPrincipal UserDetails currentUser) {
+    return currentUser;
+  }
 }

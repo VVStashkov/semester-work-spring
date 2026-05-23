@@ -18,35 +18,40 @@ import org.springframework.security.web.SecurityFilterChain;
 @RequiredArgsConstructor
 public class SecurityConfig {
 
+  @Bean
+  public PasswordEncoder passwordEncoder() {
+    return new BCryptPasswordEncoder();
+  }
 
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
-
-    @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http
-                .sessionManagement(session ->
-                session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
-                .authorizeHttpRequests(request -> request
-                        .requestMatchers("/", "/signUp", "/login", "/verification", "/api/auth/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/clubs", "/clubs/**", "/events", "/events/**", "/topics/**").permitAll()
-                        .requestMatchers("/error/**").permitAll()
-                        .requestMatchers("/api/comments/**").authenticated()
-                        .anyRequest().authenticated()
-                )
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/auth/**", "/api/events/**", "/api/comments/**"))
-                .formLogin(form -> form
-                        .loginPage("/login")
-                        .defaultSuccessUrl("/clubs", true)
-                        .permitAll()
-                )
-                .logout(logout -> logout
-                .logoutUrl("/logout")
-                .logoutSuccessUrl("/login?logout")
-                .permitAll()
-        );
-        return http.build();
-    }
+  @Bean
+  public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    http.sessionManagement(
+            session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+        .authorizeHttpRequests(
+            request ->
+                request
+                    .requestMatchers("/", "/signUp", "/login", "/verification", "/api/auth/**")
+                    .permitAll()
+                    .requestMatchers(
+                        HttpMethod.GET,
+                        "/clubs",
+                        "/clubs/**",
+                        "/events",
+                        "/events/**",
+                        "/topics/**")
+                    .permitAll()
+                    .requestMatchers("/error/**")
+                    .permitAll()
+                    .requestMatchers("/api/comments/**")
+                    .authenticated()
+                    .anyRequest()
+                    .authenticated())
+        .csrf(
+            csrf ->
+                csrf.ignoringRequestMatchers("/api/auth/**", "/api/events/**", "/api/comments/**"))
+        .formLogin(form -> form.loginPage("/login").defaultSuccessUrl("/clubs", true).permitAll())
+        .logout(
+            logout -> logout.logoutUrl("/logout").logoutSuccessUrl("/login?logout").permitAll());
+    return http.build();
+  }
 }

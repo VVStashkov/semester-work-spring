@@ -9,6 +9,5 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UpdateUserNameDto {
-    @NotBlank
-    private String name;
+  @NotBlank private String name;
 }

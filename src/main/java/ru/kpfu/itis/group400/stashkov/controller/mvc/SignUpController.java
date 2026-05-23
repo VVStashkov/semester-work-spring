@@ -15,27 +15,28 @@ import ru.kpfu.itis.group400.stashkov.service.UserService;
 @RequiredArgsConstructor
 public class SignUpController {
 
-    private final UserService userService;
+  private final UserService userService;
 
-    @GetMapping("/signUp")
-    public String showSignUpForm(Model model) {
-        model.addAttribute("user", new CreateUserDto("", "", ""));
-        return "signUp";
-    }
+  @GetMapping("/signUp")
+  public String showSignUpForm(Model model) {
+    model.addAttribute("user", new CreateUserDto("", "", ""));
+    return "signUp";
+  }
 
-    @PostMapping("/signUp")
-    public String signUp(@Valid @ModelAttribute("user") CreateUserDto createUserDto,
-                         BindingResult result,
-                         Model model) {
-        if (result.hasErrors()) {
-            return "signUp";
-        }
-        try {
-            userService.createUser(createUserDto);
-        } catch (IllegalArgumentException e) {
-            model.addAttribute("error", e.getMessage());
-            return "signUp";
-        }
-        return "redirect:/login?registered";
+  @PostMapping("/signUp")
+  public String signUp(
+      @Valid @ModelAttribute("user") CreateUserDto createUserDto,
+      BindingResult result,
+      Model model) {
+    if (result.hasErrors()) {
+      return "signUp";
     }
+    try {
+      userService.createUser(createUserDto);
+    } catch (IllegalArgumentException e) {
+      model.addAttribute("error", e.getMessage());
+      return "signUp";
+    }
+    return "redirect:/login?registered";
+  }
 }

@@ -5,6 +5,15 @@ plugins {
     id("war")
     id("jacoco")
     id("org.openapi.generator") version "7.10.0"
+    id("com.diffplug.spotless")version "6.25.0"
+}
+
+spotless {
+    java {
+        googleJavaFormat()
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
 }
 
 group = "org.example"

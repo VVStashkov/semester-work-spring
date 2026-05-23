@@ -17,19 +17,20 @@ import ru.kpfu.itis.group400.stashkov.service.ClubService;
 @RequiredArgsConstructor
 public class MyClubsController {
 
-    private final ClubService clubService;
+  private final ClubService clubService;
 
-    @GetMapping("/my-clubs")
-    public String myClubs(@AuthenticationPrincipal UserDetails currentUser,
-                          @RequestParam(defaultValue = "0") int page,
-                          @RequestParam(defaultValue = "10") int size,
-                          Model model) {
-        if (currentUser == null) {
-            return "redirect:/login";
-        }
-        Pageable pageable = PageRequest.of(page, size);
-        Page<ClubDto> clubs = clubService.findUserClubs(currentUser.getUsername(), pageable);
-        model.addAttribute("clubs", clubs);
-        return "my-clubs";
+  @GetMapping("/my-clubs")
+  public String myClubs(
+      @AuthenticationPrincipal UserDetails currentUser,
+      @RequestParam(defaultValue = "0") int page,
+      @RequestParam(defaultValue = "10") int size,
+      Model model) {
+    if (currentUser == null) {
+      return "redirect:/login";
     }
+    Pageable pageable = PageRequest.of(page, size);
+    Page<ClubDto> clubs = clubService.findUserClubs(currentUser.getUsername(), pageable);
+    model.addAttribute("clubs", clubs);
+    return "my-clubs";
+  }
 }

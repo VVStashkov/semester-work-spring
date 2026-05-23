@@ -18,21 +18,23 @@ import ru.kpfu.itis.group400.stashkov.config.properties.CacheProperties;
 @RequiredArgsConstructor
 public class CacheConfig {
 
-    private final CacheProperties cacheProperties;
+  private final CacheProperties cacheProperties;
 
-    @Bean
-    public CacheManager cacheManager(RedisConnectionFactory connectionFactory) {
-        RedisCacheConfiguration cacheConfiguration = RedisCacheConfiguration.defaultCacheConfig()
-                .entryTtl(cacheProperties.ttl())
-                .serializeKeysWith(
-                        RedisSerializationContext.SerializationPair.fromSerializer(new StringRedisSerializer()))
-                .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(RedisSerializer.json()))
-                .disableCachingNullValues();
+  @Bean
+  public CacheManager cacheManager(RedisConnectionFactory connectionFactory) {
+    RedisCacheConfiguration cacheConfiguration =
+        RedisCacheConfiguration.defaultCacheConfig()
+            .entryTtl(cacheProperties.ttl())
+            .serializeKeysWith(
+                RedisSerializationContext.SerializationPair.fromSerializer(
+                    new StringRedisSerializer()))
+            .serializeValuesWith(
+                RedisSerializationContext.SerializationPair.fromSerializer(RedisSerializer.json()))
+            .disableCachingNullValues();
 
-        return RedisCacheManager.builder(connectionFactory)
-                .cacheDefaults(cacheConfiguration)
-                .transactionAware()
-                .build();
-    }
-
+    return RedisCacheManager.builder(connectionFactory)
+        .cacheDefaults(cacheConfiguration)
+        .transactionAware()
+        .build();
+  }
 }

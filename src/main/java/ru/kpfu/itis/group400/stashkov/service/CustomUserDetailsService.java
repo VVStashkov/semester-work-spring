@@ -12,12 +12,14 @@ import ru.kpfu.itis.group400.stashkov.repository.UserRepository;
 @RequiredArgsConstructor
 public class CustomUserDetailsService implements UserDetailsService {
 
-    private final UserRepository userRepository;
+  private final UserRepository userRepository;
 
-    @Override
-    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        User user  = userRepository.findByEmail(email).orElseThrow(
-                () -> new UsernameNotFoundException("User not found for email: " + email));
-        return new CustomUserDetails(user);
-    }
+  @Override
+  public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+    User user =
+        userRepository
+            .findByEmail(email)
+            .orElseThrow(() -> new UsernameNotFoundException("User not found for email: " + email));
+    return new CustomUserDetails(user);
+  }
 }

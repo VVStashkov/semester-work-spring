@@ -13,21 +13,20 @@ import ru.kpfu.itis.group400.stashkov.service.converter.StringToMemberRoleConver
 @RequiredArgsConstructor
 public class WebConfig implements WebMvcConfigurer {
 
-    private final StringToEventStatusConverter stringToEventStatusConverter;
-    private final StringToMemberRoleConverter stringToMemberRoleConverter;
+  private final StringToEventStatusConverter stringToEventStatusConverter;
+  private final StringToMemberRoleConverter stringToMemberRoleConverter;
 
-    @Value("${upload.path}")
-    private String uploadPath;
+  @Value("${upload.path}")
+  private String uploadPath;
 
-    @Override
-    public void addFormatters(FormatterRegistry registry) {
-        registry.addConverter(stringToEventStatusConverter);
-        registry.addConverter(stringToMemberRoleConverter);
-    }
+  @Override
+  public void addFormatters(FormatterRegistry registry) {
+    registry.addConverter(stringToEventStatusConverter);
+    registry.addConverter(stringToMemberRoleConverter);
+  }
 
-    @Override
-    public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        registry.addResourceHandler("/uploads/**")
-                .addResourceLocations("file:" + uploadPath + "/");
-    }
+  @Override
+  public void addResourceHandlers(ResourceHandlerRegistry registry) {
+    registry.addResourceHandler("/uploads/**").addResourceLocations("file:" + uploadPath + "/");
+  }
 }

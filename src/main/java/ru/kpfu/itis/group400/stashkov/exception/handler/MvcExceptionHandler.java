@@ -18,38 +18,44 @@ import ru.kpfu.itis.group400.stashkov.exception.UserNotFoundException;
 @ControllerAdvice(basePackages = "ru.kpfu.itis.group400.stashkov.controller.mvc")
 public class MvcExceptionHandler {
 
-    @ExceptionHandler({ClubNotFoundException.class, EventStatusNotFoundException.class, MemberRoleNotFoundException.class,
-                        TopicNotFoundException.class, UserNotFoundException.class, EventNotFoundException.class, BadCredentialsException.class})
-    public ModelAndView handleNotFound(Exception ex) {
-        log.error("Client error: {}", ex.getMessage(), ex);
-        ModelAndView mav = new ModelAndView("error");
-        mav.setStatus(HttpStatus.NOT_FOUND);
-        mav.addObject("status", 404);
-        mav.addObject("error", "Resource not found");
-        mav.addObject("message", ex.getMessage());
-        return mav;
-    }
+  @ExceptionHandler({
+    ClubNotFoundException.class,
+    EventStatusNotFoundException.class,
+    MemberRoleNotFoundException.class,
+    TopicNotFoundException.class,
+    UserNotFoundException.class,
+    EventNotFoundException.class,
+    BadCredentialsException.class
+  })
+  public ModelAndView handleNotFound(Exception ex) {
+    log.error("Client error: {}", ex.getMessage(), ex);
+    ModelAndView mav = new ModelAndView("error");
+    mav.setStatus(HttpStatus.NOT_FOUND);
+    mav.addObject("status", 404);
+    mav.addObject("error", "Resource not found");
+    mav.addObject("message", ex.getMessage());
+    return mav;
+  }
 
-    @ExceptionHandler({Exception.class, TopicServiceException.class})
-    public ModelAndView handleGenericException(Exception ex) {
-        log.error("Internal server error", ex);
-        ModelAndView mav = new ModelAndView("error");
-        mav.setStatus(HttpStatus.INTERNAL_SERVER_ERROR);
-        mav.addObject("status", 500);
-        mav.addObject("error", "Internal server error");
-        mav.addObject("message", "Please try again later.");
-        return mav;
-    }
+  @ExceptionHandler({Exception.class, TopicServiceException.class})
+  public ModelAndView handleGenericException(Exception ex) {
+    log.error("Internal server error", ex);
+    ModelAndView mav = new ModelAndView("error");
+    mav.setStatus(HttpStatus.INTERNAL_SERVER_ERROR);
+    mav.addObject("status", 500);
+    mav.addObject("error", "Internal server error");
+    mav.addObject("message", "Please try again later.");
+    return mav;
+  }
 
-    @ExceptionHandler(IllegalStateException.class)
-    public ModelAndView handleIllegalState(IllegalStateException ex) {
-        log.error("Bad request: {}", ex.getMessage(), ex);
-        ModelAndView mav = new ModelAndView("error");
-        mav.setStatus(HttpStatus.CONFLICT);
-        mav.addObject("status", 409);
-        mav.addObject("error", "Conflict");
-        mav.addObject("message", ex.getMessage());
-        return mav;
-    }
-
+  @ExceptionHandler(IllegalStateException.class)
+  public ModelAndView handleIllegalState(IllegalStateException ex) {
+    log.error("Bad request: {}", ex.getMessage(), ex);
+    ModelAndView mav = new ModelAndView("error");
+    mav.setStatus(HttpStatus.CONFLICT);
+    mav.addObject("status", 409);
+    mav.addObject("error", "Conflict");
+    mav.addObject("message", ex.getMessage());
+    return mav;
+  }
 }

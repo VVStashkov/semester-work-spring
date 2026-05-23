@@ -2,6 +2,11 @@ package ru.kpfu.itis.group400.stashkov.service;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
+import java.io.UnsupportedEncodingException;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -20,91 +25,88 @@ import ru.kpfu.itis.group400.stashkov.exception.UserNotFoundException;
 import ru.kpfu.itis.group400.stashkov.repository.UserRepository;
 import ru.kpfu.itis.group400.stashkov.service.mapper.UserMapper;
 
-import java.io.UnsupportedEncodingException;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
-import java.util.stream.Collectors;
-
 @Service
 @AllArgsConstructor
 public class UserService {
 
-    private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
-    private final MailProperties mailProperties;
-    private final JavaMailSender mailSender;
-    private final UserMapper userMapper;
+  private final UserRepository userRepository;
+  private final PasswordEncoder passwordEncoder;
+  private final MailProperties mailProperties;
+  private final JavaMailSender mailSender;
+  private final UserMapper userMapper;
 
-    public List<UserDto> getAll() {
-        return userRepository.findAll().stream()
-                .map(userMapper::toDto)
-                .collect(Collectors.toList());
+  public List<UserDto> getAll() {
+    return userRepository.findAll().stream().map(userMapper::toDto).collect(Collectors.toList());
+  }
+
+  @Cacheable(value = "users", key = "#email")
+  public User findByEmail(String email) {
+    return userRepository
+        .findByEmail(email)
+        .orElseThrow(() -> new UsernameNotFoundException(email));
+  }
+
+  @Transactional
+  public void createUser(CreateUserDto createUserDto) {
+    if (userRepository.existsByEmail(createUserDto.email())) {
+      throw new IllegalArgumentException("Email already registered");
     }
 
-    @Cacheable(value = "users", key = "#email")
-    public User findByEmail(String email) {
-        return userRepository.findByEmail(email)
-                .orElseThrow(() -> new UsernameNotFoundException(email));
+    User user = new User();
+    user.setEmail(createUserDto.email());
+    user.setPassword(passwordEncoder.encode(createUserDto.password()));
+    user.setName(createUserDto.name());
+    user.setEnabled(false);
+    user.setVerificationCode(UUID.randomUUID().toString());
+    user.setRole(Role.USER);
+
+    userRepository.save(user);
+    sendVerificationMail(createUserDto, user.getVerificationCode());
+  }
+
+  @CacheEvict(value = "users", allEntries = true)
+  @Transactional
+  public void updateUserName(String email, String newName) {
+    User user =
+        userRepository
+            .findByEmail(email)
+            .orElseThrow(() -> new UserNotFoundException("User not found: " + email));
+    user.setName(newName);
+    userRepository.save(user);
+  }
+
+  @CacheEvict(value = "users", allEntries = true)
+  @Transactional
+  public boolean verifyUser(String code) {
+    Optional<User> userOpt = userRepository.findByVerificationCode(code);
+    if (userOpt.isPresent()) {
+      User user = userOpt.get();
+      user.setEnabled(true);
+      user.setVerificationCode(null);
+      userRepository.save(user);
+      return true;
     }
+    return false;
+  }
 
-    @Transactional
-    public void createUser(CreateUserDto createUserDto) {
-        if (userRepository.existsByEmail(createUserDto.email())) {
-            throw new IllegalArgumentException("Email already registered");
-        }
+  private void sendVerificationMail(CreateUserDto createUserDto, String verificationCode) {
+    MimeMessage mimeMessage = mailSender.createMimeMessage();
+    try {
+      MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+      helper.setFrom(mailProperties.from(), mailProperties.sender());
+      helper.setTo(createUserDto.email());
+      helper.setSubject(mailProperties.subject());
 
-        User user = new User();
-        user.setEmail(createUserDto.email());
-        user.setPassword(passwordEncoder.encode(createUserDto.password()));
-        user.setName(createUserDto.name());
-        user.setEnabled(false);
-        user.setVerificationCode(UUID.randomUUID().toString());
-        user.setRole(Role.USER);
+      String content =
+          mailProperties
+              .content()
+              .replace("$name", createUserDto.name())
+              .replace("$url", mailProperties.baseUrl() + "/verification?code=" + verificationCode);
+      helper.setText(content, true);
 
-        userRepository.save(user);
-        sendVerificationMail(createUserDto, user.getVerificationCode());
+      mailSender.send(mimeMessage);
+    } catch (MessagingException | UnsupportedEncodingException e) {
+      throw new RuntimeException("Failed to send verification email", e);
     }
-
-    @CacheEvict(value = "users", allEntries = true)
-    @Transactional
-    public void updateUserName(String email, String newName) {
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UserNotFoundException("User not found: " + email));
-        user.setName(newName);
-        userRepository.save(user);
-    }
-
-    @CacheEvict(value = "users", allEntries = true)
-    @Transactional
-    public boolean verifyUser(String code) {
-        Optional<User> userOpt = userRepository.findByVerificationCode(code);
-        if (userOpt.isPresent()) {
-            User user = userOpt.get();
-            user.setEnabled(true);
-            user.setVerificationCode(null);
-            userRepository.save(user);
-            return true;
-        }
-        return false;
-    }
-
-    private void sendVerificationMail(CreateUserDto createUserDto, String verificationCode) {
-        MimeMessage mimeMessage = mailSender.createMimeMessage();
-        try {
-            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
-            helper.setFrom(mailProperties.from(), mailProperties.sender());
-            helper.setTo(createUserDto.email());
-            helper.setSubject(mailProperties.subject());
-
-            String content = mailProperties.content()
-                    .replace("$name", createUserDto.name())
-                    .replace("$url", mailProperties.baseUrl() + "/verification?code=" + verificationCode);
-            helper.setText(content, true);
-
-            mailSender.send(mimeMessage);
-        } catch (MessagingException | UnsupportedEncodingException e) {
-            throw new RuntimeException("Failed to send verification email", e);
-        }
-    }
+  }
 }
