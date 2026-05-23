@@ -2,17 +2,26 @@ package ru.kpfu.itis.group400.stashkov.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.kpfu.itis.group400.stashkov.api.generated.dto.EventDto;
+import ru.kpfu.itis.group400.stashkov.dto.CreateEventDto;
+import ru.kpfu.itis.group400.stashkov.dto.UpdateEventDto;
+import ru.kpfu.itis.group400.stashkov.entity.Club;
+import ru.kpfu.itis.group400.stashkov.entity.ClubMember;
 import ru.kpfu.itis.group400.stashkov.entity.Event;
 import ru.kpfu.itis.group400.stashkov.entity.EventRegistration;
 import ru.kpfu.itis.group400.stashkov.entity.User;
+import ru.kpfu.itis.group400.stashkov.exception.ClubNotFoundException;
 import ru.kpfu.itis.group400.stashkov.exception.EventNotFoundException;
 import ru.kpfu.itis.group400.stashkov.exception.UserNotFoundException;
+import ru.kpfu.itis.group400.stashkov.repository.ClubMemberRepository;
+import ru.kpfu.itis.group400.stashkov.repository.ClubRepository;
 import ru.kpfu.itis.group400.stashkov.repository.EventRegistrationRepository;
 import ru.kpfu.itis.group400.stashkov.repository.EventRepository;
 import ru.kpfu.itis.group400.stashkov.repository.UserRepository;
@@ -30,6 +39,8 @@ public class EventService {
     private final EventRepository eventRepository;
     private final EventRegistrationRepository eventRegistrationRepository;
     private final UserRepository userRepository;
+    private final ClubRepository clubRepository;
+    private final ClubMemberRepository clubMemberRepository;
     private final EventMapper eventMapper;
 
     @Transactional(readOnly = true)
@@ -37,16 +48,19 @@ public class EventService {
         return eventRepository.findAll();
     }
 
+    @Cacheable(value = "events", key = "#id")
     @Transactional(readOnly = true)
     public Optional<Event> findById(Long id) {
         return eventRepository.findById(id);
     }
 
+    @CacheEvict(value = "events", allEntries = true)
     @Transactional
     public Event create(Event event) {
         return eventRepository.save(event);
     }
 
+    @CacheEvict(value = "events", allEntries = true)
     @Transactional
     public Optional<Event> update(Long id, Event updatedEvent) {
         return eventRepository.findById(id).map(existing -> {
@@ -59,6 +73,7 @@ public class EventService {
         });
     }
 
+    @CacheEvict(value = "events", allEntries = true)
     @Transactional
     public boolean delete(Long id) {
         if (!eventRepository.existsById(id)) return false;
@@ -66,6 +81,7 @@ public class EventService {
         return true;
     }
 
+    @Cacheable(value = "events", key = "{#clubId, #page, #size}")
     @Transactional(readOnly = true)
     public Page<EventDto> findEventDtoByClubId(Long clubId, int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
@@ -121,5 +137,79 @@ public class EventService {
         User user = userRepository.findByEmail(userEmail).orElse(null);
         if (user == null) return false;
         return eventRegistrationRepository.findByUserIdAndEventId(user.getId(), eventId).isPresent();
+    }
+
+    @CacheEvict(value = "events", allEntries = true)
+    @Transactional
+    public EventDto createEvent(Long clubId, CreateEventDto createEventDto, String userEmail) {
+        Club club = clubRepository.findById(clubId)
+                .orElseThrow(() -> new ClubNotFoundException("Club not found", clubId));
+        User user = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new UserNotFoundException("User not found: " + userEmail));
+
+        if (!club.getOwner().getId().equals(user.getId()) &&
+                !clubMemberRepository.existsByUserIdAndClubIdAndRole(user.getId(), clubId, ClubMember.MemberRole.ADMIN)) {
+            throw new SecurityException("You don't have permission to create events in this club");
+        }
+
+        Event event = new Event();
+        event.setClub(club);
+        event.setTitle(createEventDto.getTitle());
+        event.setAddress(createEventDto.getAddress());
+        event.setDateTime(createEventDto.getDateTime());
+        event.setMaxParticipants(createEventDto.getMaxParticipants());
+        event.setStatus(createEventDto.getStatus() != null ? createEventDto.getStatus() : Event.EventStatus.PLANNED);
+
+        Event saved = eventRepository.save(event);
+        return eventMapper.toDto(saved);
+    }
+
+    @CacheEvict(value = "events", allEntries = true)
+    @Transactional
+    public Long updateEvent(Long eventId, UpdateEventDto updateEventDto, String userEmail) {
+        Event event = eventRepository.findByIdWithClub(eventId)
+                .orElseThrow(() -> new EventNotFoundException("Event not found: " + eventId));
+        User user = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new UserNotFoundException("User not found: " + userEmail));
+        Club club = event.getClub();
+        if (!club.getOwner().getId().equals(user.getId()) &&
+                !clubMemberRepository.existsByUserIdAndClubIdAndRole(user.getId(), club.getId(), ClubMember.MemberRole.ADMIN)) {
+            throw new SecurityException("You don't have permission to edit this event");
+        }
+        event.setTitle(updateEventDto.getTitle());
+        if (updateEventDto.getAddress() != null) event.setAddress(updateEventDto.getAddress());
+        if (updateEventDto.getDateTime() != null) event.setDateTime(updateEventDto.getDateTime());
+        if (updateEventDto.getMaxParticipants() != null) event.setMaxParticipants(updateEventDto.getMaxParticipants());
+        if (updateEventDto.getStatus() != null) event.setStatus(updateEventDto.getStatus());
+        eventRepository.save(event);
+        return club.getId();
+    }
+
+    @CacheEvict(value = "events", allEntries = true)
+    @Transactional
+    public Long deleteEvent(Long eventId, String userEmail) {
+        Event event = eventRepository.findByIdWithClub(eventId)
+                .orElseThrow(() -> new EventNotFoundException("Event not found: " + eventId));
+        User user = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new UserNotFoundException("User not found: " + userEmail));
+        Club club = event.getClub();
+        if (!club.getOwner().getId().equals(user.getId()) &&
+                !clubMemberRepository.existsByUserIdAndClubIdAndRole(user.getId(), club.getId(), ClubMember.MemberRole.ADMIN)) {
+            throw new SecurityException("You don't have permission to delete this event");
+        }
+        Long clubId = club.getId();
+        eventRepository.delete(event);
+        return clubId;
+    }
+
+    @Transactional(readOnly = true)
+    public boolean canUserEditEvent(Long eventId, String userEmail) {
+        Event event = eventRepository.findByIdWithClub(eventId).orElse(null);
+        if (event == null) return false;
+        User user = userRepository.findByEmail(userEmail).orElse(null);
+        if (user == null) return false;
+        Club club = event.getClub();
+        return club.getOwner().getId().equals(user.getId()) ||
+                clubMemberRepository.existsByUserIdAndClubIdAndRole(user.getId(), club.getId(), ClubMember.MemberRole.ADMIN);
     }
 }

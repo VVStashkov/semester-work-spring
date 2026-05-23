@@ -2,6 +2,8 @@ package ru.kpfu.itis.group400.stashkov.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -59,18 +61,27 @@ public class ClubService {
         return clubRepository.findByNameAndTagNamesPageable(name, tags, pageable).map(clubMapper::toDto);
     }
 
+    @Cacheable(value = "clubs", key = "#id")
     @Transactional
     public ClubDto findClubById(Long id) {
         return clubRepository.findById(id).map(clubMapper::toDto)
                 .orElseThrow(() -> new ClubNotFoundException("club not found"));
     }
 
+    @CacheEvict(value = "clubs", allEntries = true)
     @Transactional
     public ClubDto createClub(CreateClubDto createClubDto, String emailCreator) {
-        User user = userRepository.findByEmail(emailCreator).orElseThrow(
-                () -> new UserNotFoundException(String.format("user not found for email %s", emailCreator)));
+        User user = userRepository.findByEmail(emailCreator)
+                .orElseThrow(() -> new UserNotFoundException("user not found for email " + emailCreator));
         Club club = clubMapper.toEntity(createClubDto, user);
         Club savedClub = clubRepository.save(club);
+
+        ClubMember adminMember = new ClubMember();
+        adminMember.setUser(user);
+        adminMember.setClub(savedClub);
+        adminMember.setRole(ClubMember.MemberRole.ADMIN);
+        clubMemberRepository.save(adminMember);
+
         return clubMapper.toDto(savedClub);
     }
 
@@ -115,6 +126,17 @@ public class ClubService {
     @Transactional(readOnly = true)
     public Page<String> getAllTagNames(Pageable pageable) {
         return tagRepository.findAllByOrderByClubsCountDesc(pageable).map(Tag::getName);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean canUserManageClub(Long clubId, String userEmail) {
+        User user = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new UserNotFoundException("User not found: " + userEmail));
+        Club club = clubRepository.findById(clubId)
+                .orElseThrow(() -> new ClubNotFoundException("Club not found", clubId));
+        boolean isOwner = club.getOwner().getId().equals(user.getId());
+        boolean isAdmin = clubMemberRepository.existsByUserIdAndClubIdAndRole(user.getId(), clubId, ClubMember.MemberRole.ADMIN);
+        return isOwner || isAdmin;
     }
 
     public Club getClubEntity(Long id) {

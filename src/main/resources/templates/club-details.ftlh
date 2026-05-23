@@ -49,4 +49,40 @@
             </a>
         </#list>
     </div>
+
+    <hr>
+    <div class="d-flex justify-content-between align-items-center">
+        <h3>События клуба</h3>
+        <#if currentUser?? && canManageClub?? && canManageClub>
+            <a href="/clubs/${club.id()}/events/create" class="btn btn-primary">Создать событие</a>
+        </#if>
+    </div>
+    <div class="list-group mt-3">
+        <#if events?size gt 0>
+            <#list events as event>
+                <a href="/events/${event.id}" class="list-group-item list-group-item-action">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h5 class="mb-1">${event.title}</h5>
+                        <small>${event.formattedDateTime}</small>
+                    </div>
+                    <p class="mb-1">${event.address!}</p>
+                    <small>Статус: ${event.status}</small>
+                </a>
+            </#list>
+            <#if eventsPage.totalPages gt 1>
+                <nav>
+                    <ul class="pagination">
+                        <#if eventsPage.hasPrevious()>
+                            <li class="page-item"><a class="page-link" href="?page=${eventsPage.number - 1}">Предыдущая</a></li>
+                        </#if>
+                        <#if eventsPage.hasNext()>
+                            <li class="page-item"><a class="page-link" href="?page=${eventsPage.number + 1}">Следующая</a></li>
+                        </#if>
+                    </ul>
+                </nav>
+            </#if>
+        <#else>
+            <div class="text-muted">В этом клубе пока нет событий.</div>
+        </#if>
+    </div>
 </@layout.page>

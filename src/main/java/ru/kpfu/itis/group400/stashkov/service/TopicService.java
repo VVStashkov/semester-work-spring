@@ -3,6 +3,8 @@ package ru.kpfu.itis.group400.stashkov.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -48,6 +50,7 @@ public class TopicService {
     @Value("${upload.path:./uploads}")
     private String uploadPath;
 
+    @CacheEvict(value = "topics", allEntries = true)
     @Transactional
     public TopicDto createTopic(Long clubId, CreateTopicDto createTopicDto, String authorEmail) {
         Club club = clubRepository.findById(clubId)
@@ -83,6 +86,7 @@ public class TopicService {
         return urls;
     }
 
+    @Cacheable(value = "topics", key = "#id")
     @Transactional(readOnly = true)
     public TopicDto findTopicById(Long id) {
         Topic topic = topicRepository.findTopicWithImagesById(id)
@@ -104,12 +108,14 @@ public class TopicService {
         );
     }
 
+    @Cacheable(value = "topics", key = "{#clubId, #page, #size}")
     @Transactional(readOnly = true)
     public Page<ShortTopicDto> findShortTopicsByClubId(Long clubId, int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
         return topicRepository.findTopicDtosByClubId(clubId, pageable).map(topicMapper::toShortDto);
     }
 
+    @CacheEvict(value = "topics", allEntries = true)
     @Transactional
     public void deleteTopic(Long topicId, String currentUserEmail) {
         Topic topic = topicRepository.findById(topicId)

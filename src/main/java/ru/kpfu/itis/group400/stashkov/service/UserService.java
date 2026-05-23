@@ -3,6 +3,8 @@ package ru.kpfu.itis.group400.stashkov.service;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.AllArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -14,6 +16,7 @@ import ru.kpfu.itis.group400.stashkov.config.properties.MailProperties;
 import ru.kpfu.itis.group400.stashkov.dto.CreateUserDto;
 import ru.kpfu.itis.group400.stashkov.entity.Role;
 import ru.kpfu.itis.group400.stashkov.entity.User;
+import ru.kpfu.itis.group400.stashkov.exception.UserNotFoundException;
 import ru.kpfu.itis.group400.stashkov.repository.UserRepository;
 import ru.kpfu.itis.group400.stashkov.service.mapper.UserMapper;
 
@@ -39,6 +42,7 @@ public class UserService {
                 .collect(Collectors.toList());
     }
 
+    @Cacheable(value = "users", key = "#email")
     public User findByEmail(String email) {
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException(email));
@@ -62,6 +66,16 @@ public class UserService {
         sendVerificationMail(createUserDto, user.getVerificationCode());
     }
 
+    @CacheEvict(value = "users", allEntries = true)
+    @Transactional
+    public void updateUserName(String email, String newName) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UserNotFoundException("User not found: " + email));
+        user.setName(newName);
+        userRepository.save(user);
+    }
+
+    @CacheEvict(value = "users", allEntries = true)
     @Transactional
     public boolean verifyUser(String code) {
         Optional<User> userOpt = userRepository.findByVerificationCode(code);

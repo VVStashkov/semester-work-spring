@@ -16,14 +16,19 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import ru.kpfu.itis.group400.stashkov.api.generated.dto.EventDto;
 import ru.kpfu.itis.group400.stashkov.config.properties.PaginationProperties;
 import ru.kpfu.itis.group400.stashkov.dto.ClubDto;
 import ru.kpfu.itis.group400.stashkov.dto.CreateClubDto;
 import ru.kpfu.itis.group400.stashkov.service.ClubService;
+import ru.kpfu.itis.group400.stashkov.service.EventService;
 import ru.kpfu.itis.group400.stashkov.service.TopicService;
 
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @RequestMapping("/clubs")
 @Controller
@@ -32,10 +37,11 @@ public class ClubController {
 
     private final ClubService clubService;
     private final TopicService topicService;
+    private final EventService eventService;
 
     private final PaginationProperties paginationProperties;
     private final DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-
+    private final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
     @GetMapping
     public String listClubs(@RequestParam(defaultValue = "0") int page,
                             @RequestParam(defaultValue = "10") int size,
@@ -58,14 +64,27 @@ public class ClubController {
         ClubDto club = clubService.findClubById(id);
         model.addAttribute("club", club);
         model.addAttribute("formattedCreatedAt", club.createdAt().format(dateFormatter));
-
         if (currentUser != null) {
-            boolean isMember = clubService.isMember(currentUser.getUsername(), id);
-            model.addAttribute("isMember", isMember);
+            model.addAttribute("isMember", clubService.isMember(currentUser.getUsername(), id));
+            model.addAttribute("canManageClub", clubService.canUserManageClub(id, currentUser.getUsername()));
         } else {
             model.addAttribute("isMember", false);
+            model.addAttribute("canManageClub", false);
         }
-         model.addAttribute("topics", topicService.findShortTopicsByClubId(id, 0, 5));
+        model.addAttribute("topics", topicService.findShortTopicsByClubId(id, 0, 5));
+
+        Page<EventDto> eventsPage = eventService.findEventDtoByClubId(id, 0, 5);
+        List<Map<String, Object>> events = eventsPage.getContent().stream().map(e -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("id", e.getId());
+            map.put("title", e.getTitle());
+            map.put("address", e.getAddress());
+            map.put("status", e.getStatus().toString());
+            map.put("formattedDateTime", e.getDateTime().format(dateTimeFormatter));
+            return map;
+        }).collect(Collectors.toList());
+        model.addAttribute("events", events);
+        model.addAttribute("eventsPage", eventsPage);
         return "club-details";
     }
 

@@ -14,4 +14,5 @@ public interface ClubMemberRepository extends JpaRepository<ClubMember, Long> {
     Page<ClubMember> findByClubId(Long clubId, Pageable pageable);
     Optional<ClubMember> findByUserEmailAndClubId(String email, long clubId);
     boolean existsByUserIdAndClubId(Long userId, Long clubId);
+    boolean existsByUserIdAndClubIdAndRole(Long userId, Long clubId, ClubMember.MemberRole role);
 }
